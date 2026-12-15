@@ -32,3 +32,9 @@ kubeconfig.yaml
 .vscode/
 .idea/
 EOF
+# Test coverage artifacts
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.pytest_cache/
