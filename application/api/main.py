@@ -54,3 +54,46 @@ def health_check():
         "status": "healthy",
         "timestamp": datetime.now(timezone.utc).isoformat()
     }
+
+
+from fastapi.responses import JSONResponse
+from application.api.database import check_database
+from application.api.cache import check_redis
+
+
+@app.get("/ready")
+def readiness_check():
+
+    dependencies = {
+        "postgresql": "unavailable",
+        "redis": "unavailable"
+    }
+
+    try:
+        if check_database():
+            dependencies["postgresql"] = "healthy"
+
+    except Exception:
+        logger.exception("PostgreSQL readiness check failed")
+
+    try:
+        if check_redis():
+            dependencies["redis"] = "healthy"
+
+    except Exception:
+        logger.exception("Redis readiness check failed")
+
+    is_ready = dependencies["postgresql"] == "healthy"
+
+    return JSONResponse(
+        status_code=200 if is_ready else 503,
+        content={
+            "status": "ready" if is_ready else "not_ready",
+            "dependencies": dependencies
+        }
+    )
+
+
+from application.api.transactions import router as transaction_router
+
+app.include_router(transaction_router)

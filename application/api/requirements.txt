@@ -8,3 +8,6 @@ pydantic-settings
 python-json-logger
 pytest
 httpx
+alembic
+pytest-cov
+prometheus-client
