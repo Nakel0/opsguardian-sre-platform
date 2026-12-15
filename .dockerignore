@@ -1,0 +1,52 @@
+cat > .dockerignore <<'EOF'
+# Git
+.git
+.gitignore
+.github
+
+# Python environments
+.venv
+.venv-prod
+venv
+
+# Python artifacts
+**/__pycache__
+**/*.pyc
+**/*.pyo
+
+# Test artifacts
+.pytest_cache
+.coverage
+.coverage.*
+htmlcov
+coverage.xml
+application/tests
+tests
+
+# Development dependencies
+application/api/requirements-dev.txt
+application/api/requirements.lock.txt
+
+# Secrets
+.env
+.env.*
+**/*.pem
+**/*.key
+
+# Infrastructure and documentation
+infrastructure
+kubernetes
+observability
+incident-response
+automation
+docs
+
+# Operating system files
+.DS_Store
+
+# IDE
+.vscode
+.idea
+EOF
+# Database backups
+backups/
