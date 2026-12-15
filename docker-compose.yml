@@ -25,6 +25,10 @@ services:
       retries: 5
       start_period: 10s
 
+    mem_limit: 512m
+    cpus: 1.0
+
+
   redis:
     image: redis:7-alpine
     container_name: opsguardian-redis
@@ -43,6 +47,71 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+    mem_limit: 256m
+    cpus: 0.5
+
+
+  migrate:
+    image: opsguardian-api:1.0.1
+
+    environment:
+      APP_ENV: development
+      DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}"
+      REDIS_URL: redis://redis:6379/0
+
+    command: ["python", "-m", "alembic", "upgrade", "head"]
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    healthcheck:
+      disable: true
+
+    restart: "no"
+
+    mem_limit: 256m
+    cpus: 0.5
+
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: opsguardian-api:1.0.1
+    container_name: opsguardian-api
+    restart: unless-stopped
+
+    environment:
+      APP_ENV: development
+      DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}"
+      REDIS_URL: redis://redis:6379/0
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    read_only: true
+
+    tmpfs:
+      - /tmp
+
+    mem_limit: 512m
+    cpus: 1.0
+
 
 volumes:
   postgres_data:

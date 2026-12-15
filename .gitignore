@@ -38,3 +38,9 @@ EOF
 htmlcov/
 coverage.xml
 .pytest_cache/
+
+# Production dependency environment
+.venv-prod/
+
+# Database backups
+backups/
